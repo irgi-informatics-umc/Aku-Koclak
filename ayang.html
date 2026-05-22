@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kisah Kita ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Outfit:wght@300;400;500;600;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        handwriting: ['Dancing Script', 'cursive'],
+                    },
+                    colors: {
+                        love: {
+                            50: '#fff0f5', // Lavender blush
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            dark: '#881337',
+                        },
+                        pastel: {
+                            blue: '#e0f2fe',
+                            purple: '#f3e8ff',
+                            cream: '#fffbeb',
+                        },
+                        chat: {
+                            me: '#dcf8c6',
+                            you: '#ffffff'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'wiggle': 'wiggle 1s ease-in-out infinite',
+                        'typewriter': 'blink 1s step-end infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        },
+                        blink: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Cursor */
+        body {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23f43f5e" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'), auto;
+            background-color: #fff0f5;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        /* Background Heart Animation */
+        .bg-hearts {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .falling-heart {
+            position: absolute;
+            top: -10vh;
+            font-size: 20px;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fff0f5; }
+        ::-webkit-scrollbar-thumb { background: #fda4af; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f43f5e; }
+
+        /* Memory Card Reveal */
+        .memory-card {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: blur(8px) grayscale(100%);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .memory-card:hover {
+            filter: blur(4px) grayscale(50%);
+        }
+        .memory-card.revealed {
+            filter: blur(0) grayscale(0);
+            transform: scale(1.02);
+            z-index: 10;
+        }
+        .memory-content {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease 0.2s;
+        }
+        .memory-card.revealed .memory-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .memory-overlay {
+            opacity: 1;
+            transition: opacity 0.5s;
+        }
+        .memory-card.revealed .memory-overlay {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Chat Bubble */
+        .chat-bubble {
+            position: relative;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            width: fit-content; /* Agar lebar menyesuaikan isi chat */
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        .chat-me {
+            background-color: #dcf8c6;
+            margin-left: auto;
+            border-bottom-right-radius: 2px;
+        }
+        .chat-you {
+            background-color: #ffffff;
+            margin-right: auto;
+            border-bottom-left-radius: 2px;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-love-200 selection:text-love-600">
+
+    <!-- Audio Elements -->
+    <audio id="bg-music" loop>
+        <source src="lagu.mp3" type="audio/mpeg">
+    </audio>
+    
+    <!-- Dummy Voice Note File -->
+    <audio id="voice-note">
+        <source src="voice.ogg" type="audio/mpeg">
+    </audio>
+
+    <!-- Floating Hearts Background -->
+    <div class="bg-hearts" id="bg-hearts"></div>
+
+    <!-- ================= 1. LOCK SCREEN ================= -->
+    <section id="lock-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-love-50 transition-all duration-1000">
+        <div class="absolute inset-0 bg-white/30 backdrop-blur-md"></div>
+        <div class="glass p-10 rounded-3xl text-center relative z-10 max-w-md w-full mx-4 shadow-2xl border-white/50">
+            <div class="w-20 h-20 bg-love-100 rounded-full flex items-center justify-center mx-auto mb-6 text-love-500 animate-pulse">
+                <i data-lucide="lock-heart" class="w-10 h-10"></i>
+            </div>
+            <h1 class="font-handwriting text-4xl text-love-600 mb-2">Private Area ❤️</h1>
+            <p class="text-slate-500 mb-6 text-sm">Masukkan tanggal jadian kita (DDMMYYYY) untuk masuk.</p>
+            
+            <form onsubmit="checkPassword(event)" class="space-y-4">
+                <div class="relative">
+                    <input type="text" id="password-input" class="w-full px-4 py-3 rounded-xl border border-love-200 focus:ring-4 focus:ring-love-100 focus:border-love-400 outline-none text-center tracking-[0.5em] text-lg font-bold placeholder-love-200 text-love-600 bg-white/80" placeholder="••••••••" maxlength="8" autocomplete="off" inputmode="numeric">
+                </div>
+                <p id="error-msg" class="text-love-600 text-xs h-4 opacity-0 transition-opacity font-bold">Ups! Tanggalnya salah sayang... 🥺</p>
+                <button type="submit" class="w-full bg-gradient-to-r from-love-400 to-love-600 hover:from-love-500 hover:to-love-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg transform hover:scale-[1.02] active:scale-95 flex justify-center items-center gap-2">
+                    Buka Hati <i data-lucide="key" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main id="main-content" class="hidden opacity-0 transition-opacity duration-1000">
+        
+        <!-- Music Toggle -->
+        <button onclick="toggleMusic()" class="fixed top-6 right-6 z-40 bg-white/80 p-3 rounded-full shadow-lg hover:bg-white text-love-500 transition-all hover:scale-110 glass">
+            <i data-lucide="music" id="music-icon" class="w-5 h-5"></i>
+        </button>
+
+        <!-- A. HERO SECTION -->
+        <section id="home" class="min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-4">
+            <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-love-100/50 to-transparent -z-10"></div>
+            
+            <div class="text-center z-10" data-aos="fade-up">
+                <div class="inline-block px-4 py-1 rounded-full bg-love-100 text-love-600 text-sm font-bold tracking-widest mb-6 border border-love-200">
+                    SINCE 2025
+                </div>
+                <h1 class="font-serif text-5xl md:text-8xl font-bold text-slate-800 leading-tight mb-2">
+                    Aku <span class="text-love-500 font-handwriting">&</span> Koclak
+                </h1>
+                
+                <div class="h-8 mt-4 mb-8">
+                    <span id="typewriter-hero" class="text-xl md:text-2xl text-slate-500 font-light"></span><span class="animate-typewriter text-love-500">|</span>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-4 justify-center items-center">
+                    <button onclick="document.getElementById('our-story').scrollIntoView()" class="group bg-white text-love-600 px-8 py-3 rounded-full font-semibold shadow-xl border border-love-100 hover:bg-love-50 transition-all flex items-center gap-2">
+                        Mulai Cerita Kita 
+                        <i data-lucide="arrow-down" class="w-4 h-4 group-hover:translate-y-1 transition-transform"></i>
+                    </button>
+                    <!-- Voice Note Button -->
+                    <button onclick="playVoiceNote()" id="vn-btn" class="group bg-love-500 text-white px-6 py-3 rounded-full font-semibold shadow-xl hover:bg-love-600 transition-all flex items-center gap-2">
+                        <i data-lucide="mic" class="w-4 h-4"></i> Play Pesan Rahasia
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Counter -->
+            <div class="absolute bottom-10 w-full px-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass max-w-4xl mx-auto p-4 rounded-2xl flex flex-wrap justify-center gap-4 md:gap-8 shadow-sm border-white/60">
+                    <div class="text-center">
+                        <span id="days" class="block text-2xl md:text-3xl font-bold text-love-600">0</span>
+                        <span class="text-[10px] uppercase tracking-widest text-slate-400">Hari</span>
+                    </div>
+                    <div class="text-center">
+                        <span id="hours" class="block text-2xl md:text-3xl font-bold text-love-600">0</span>
+                        <span class="text-[10px] uppercase tracking-widest text-slate-400">Jam</span>
+                    </div>
+                    <div class="text-center">
+                        <span id="minutes" class="block text-2xl md:text-3xl font-bold text-love-600">0</span>
+                        <span class="text-[10px] uppercase tracking-widest text-slate-400">Menit</span>
+                    </div>
+                    <div class="text-center">
+                        <span id="seconds" class="block text-2xl md:text-3xl font-bold text-love-600">0</span>
+                        <span class="text-[10px] uppercase tracking-widest text-slate-400">Detik</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- B. OUR STORY & SECRET CHAT -->
+        <section id="our-story" class="py-20 px-4 md:px-10 bg-white relative">
+            <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+                <!-- Timeline -->
+                <div>
+                    <h2 class="font-serif text-4xl mb-12 text-slate-800" data-aos="fade-right">Timeline Cinta</h2>
+                    <div class="relative border-l-2 border-love-200 ml-4 space-y-10 pl-8">
+                        <div class="relative" data-aos="fade-up">
+                            <div class="absolute -left-[39px] top-1 w-5 h-5 bg-love-500 rounded-full border-4 border-white shadow"></div>
+                            <span class="text-xs font-bold text-love-500 uppercase">Agustus 2022</span>
+                            <h3 class="text-lg font-bold text-slate-800">Pertama Kali Ketemu</h3>
+                            <p class="text-slate-500 text-sm mt-1">gtw tgl berapa lupa intinya pas awal kelas 10 wkwkw</p>
+                        </div>
+                        <div class="relative" data-aos="fade-up" data-aos-delay="100">
+                            <div class="absolute -left-[39px] top-1 w-5 h-5 bg-love-400 rounded-full border-4 border-white shadow"></div>
+                            <span class="text-xs font-bold text-love-500 uppercase">April 2025</span>
+                            <h3 class="text-lg font-bold text-slate-800">First "I Love You"</h3>
+                            <p class="text-slate-500 text-sm mt-1">hari paling deg degan tapi paling bahagia hahaha</p>
+                        </div>
+                        <div class="relative" data-aos="fade-up" data-aos-delay="200">
+                            <div class="absolute -left-[39px] top-1 w-5 h-5 bg-love-300 rounded-full border-4 border-white shadow"></div>
+                            <span class="text-xs font-bold text-love-500 uppercase">Sekarang</span>
+                            <h3 class="text-lg font-bold text-slate-800">Menuju Selamanya</h3>
+                            <p class="text-slate-500 text-sm mt-1">masih banyak cerita yang mau kita tulis bareng hheheh</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secret Chat Simulator -->
+                <div class="glass p-6 rounded-3xl border border-love-100 shadow-xl bg-slate-50" data-aos="zoom-in">
+                    <div class="flex items-center gap-3 border-b border-gray-200 pb-4 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-love-200 flex items-center justify-center text-love-600">
+                            <i data-lucide="user" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-700">ayang koclak</h3>
+                            <p class="text-xs text-green-500 flex items-center gap-1"><span class="w-2 h-2 bg-green-500 rounded-full"></span> Online</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4 h-64 overflow-y-auto pr-2 custom-scrollbar">
+                        <div class="text-center text-xs text-slate-400 my-4">Chat Sblm Kenal</div>
+                        <div class="chat-bubble chat-me">ness aing izinin sakit ya</div>
+                        <div class="chat-bubble chat-you">iya</div>
+                        <div class="text-center text-xs text-slate-400 my-4">Pas Jadi My Bini</div>
+                        <div class="chat-bubble chat-me">aku sayangggg banget sama kamuuuu taukkkk</div>
+                        <div class="chat-bubble chat-you">aku juga sayangg bgt sama kamuuu</div>
+                        <div class="chat-bubble chat-me">nanti anak kita 11 yaaa</div>
+                        <div class="chat-bubble chat-you">iyaaaa sayanggg aku siappppp</div>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <input type="text" disabled placeholder="Aku sayang kamu selamanya..." class="w-full px-4 py-2 rounded-full border border-gray-200 bg-white text-sm">
+                        <button class="bg-love-500 text-white p-2 rounded-full"><i data-lucide="send" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- C. MEMORY UNLOCK (Grid Reveal) -->
+        <section id="memories" class="py-24 px-4 bg-love-50">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="font-serif text-4xl text-center mb-4 text-slate-800" data-aos="fade-down">Memory Unlock</h2>
+                <p class="text-center text-slate-500 mb-12">Klik kartu untuk membuka kenangan rahasia kita.</p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    <!-- Memory 1 -->
+                    <div class="memory-card glass rounded-2xl aspect-[3/4] flex items-center justify-center p-6 text-center shadow-lg" onclick="this.classList.toggle('revealed')">
+                        <div class="memory-overlay absolute inset-0 bg-love-200/50 backdrop-blur-sm flex flex-col items-center justify-center z-20">
+                            <i data-lucide="lock" class="w-8 h-8 text-white mb-2"></i>
+                            <span class="text-white font-bold tracking-widest text-sm">FIRST FIGHT</span>
+                        </div>
+                        <div class="memory-content">
+                            <div class="w-full h-32 bg-gray-200 rounded-lg mb-4 overflow-hidden">
+                                <img src="1.jpg" class="w-full h-full object-cover">
+                            </div>
+                            <h3 class="font-bold text-love-600">Foto Pertama</h3>
+                            <p class="text-xs text-slate-500 mt-2">lucu bangettt pass acara pegelaran wkwkw</p>
+                        </div>
+                    </div>
+
+                    <!-- Memory 2 -->
+                    <div class="memory-card glass rounded-2xl aspect-[3/4] flex items-center justify-center p-6 text-center shadow-lg" onclick="this.classList.toggle('revealed')">
+                        <div class="memory-overlay absolute inset-0 bg-love-300/50 backdrop-blur-sm flex flex-col items-center justify-center z-20">
+                            <i data-lucide="lock" class="w-8 h-8 text-white mb-2"></i>
+                            <span class="text-white font-bold tracking-widest text-sm">FIRST HUG</span>
+                        </div>
+                        <div class="memory-content">
+                            <div class="w-full h-32 bg-gray-200 rounded-lg mb-4 overflow-hidden">
+                                <img src="bunga.jpg" class="w-full h-full object-cover">
+                            </div>
+                            <h3 class="font-bold text-love-600">First Flowers</h3>
+                            <p class="text-xs text-slate-500 mt-2">pas kmu ultahh ini wkwkw</p>
+                        </div>
+                    </div>
+
+                    <!-- Memory 3 -->
+                    <div class="memory-card glass rounded-2xl aspect-[3/4] flex items-center justify-center p-6 text-center shadow-lg" onclick="this.classList.toggle('revealed')">
+                        <div class="memory-overlay absolute inset-0 bg-love-400/50 backdrop-blur-sm flex flex-col items-center justify-center z-20">
+                            <i data-lucide="lock" class="w-8 h-8 text-white mb-2"></i>
+                            <span class="text-white font-bold tracking-widest text-sm">INSIDE JOKE</span>
+                        </div>
+                        <div class="memory-content">
+                            <div class="w-full h-32 bg-gray-200 rounded-lg mb-4 overflow-hidden">
+                                <img src="IMG-20250510-WA0015.jpg" class="w-full h-full object-cover" alt="Foto Perpisahan">
+                            </div>
+                            <h3 class="font-bold text-love-600">Foto Perpisahan</h3>
+                            <p class="text-xs text-slate-500 mt-2">cie cieee lulussss kiwww ahh</p>
+                        </div>
+                    </div>
+
+                    <!-- Memory 4 -->
+                    <div class="memory-card glass rounded-2xl aspect-[3/4] flex items-center justify-center p-6 text-center shadow-lg" onclick="this.classList.toggle('revealed')">
+                        <div class="memory-overlay absolute inset-0 bg-love-500/50 backdrop-blur-sm flex flex-col items-center justify-center z-20">
+                            <i data-lucide="lock" class="w-8 h-8 text-white mb-2"></i>
+                            <span class="text-white font-bold tracking-widest text-sm">MALU MOMENT</span>
+                        </div>
+                        <div class="memory-content">
+                            <div class="w-full h-32 bg-gray-200 rounded-lg mb-4 overflow-hidden">
+                                <img src="4.jpg" class="w-full h-full object-cover">
+                            </div>
+                            <h3 class="font-bold text-love-600">Foto Kemarin</h3>
+                            <p class="text-xs text-slate-500 mt-2">beuh uda pada make almet wkwkw</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- D. INTERACTIVE ZONE (Mood & Future) -->
+        <section id="interactive" class="py-20 px-4 bg-white">
+            <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
+                
+                <!-- Mood Detector -->
+                <div data-aos="fade-right">
+                    <h3 class="font-serif text-2xl text-slate-800 mb-6 flex items-center gap-2">
+                        <i data-lucide="activity" class="text-love-500"></i> Mood Detector
+                    </h3>
+                    <p class="text-slate-500 mb-6 text-sm">Gimana perasaan kamu hari ini? Klik tombol di bawah.</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="checkMood('tired')" class="p-4 rounded-xl border border-slate-200 hover:bg-love-50 hover:border-love-300 transition text-left group">
+                            <span class="text-2xl block mb-2">😫</span>
+                            <span class="font-bold text-slate-700 group-hover:text-love-600">Lagi Capek</span>
+                        </button>
+                        <button onclick="checkMood('overthinking')" class="p-4 rounded-xl border border-slate-200 hover:bg-love-50 hover:border-love-300 transition text-left group">
+                            <span class="text-2xl block mb-2">🌀</span>
+                            <span class="font-bold text-slate-700 group-hover:text-love-600">Overthinking</span>
+                        </button>
+                        <button onclick="checkMood('happy')" class="p-4 rounded-xl border border-slate-200 hover:bg-love-50 hover:border-love-300 transition text-left group">
+                            <span class="text-2xl block mb-2">🥰</span>
+                            <span class="font-bold text-slate-700 group-hover:text-love-600">Seneng Banget</span>
+                        </button>
+                        <button onclick="checkMood('miss')" class="p-4 rounded-xl border border-slate-200 hover:bg-love-50 hover:border-love-300 transition text-left group">
+                            <span class="text-2xl block mb-2">🥺</span>
+                            <span class="font-bold text-slate-700 group-hover:text-love-600">Lagi Kangen</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Future Timeline -->
+                <div data-aos="fade-left">
+                    <h3 class="font-serif text-2xl text-slate-800 mb-6 flex items-center gap-2">
+                        <i data-lucide="map" class="text-love-500"></i> Rencana Masa Depan
+                    </h3>
+                    <div class="space-y-6 relative border-l-2 border-slate-100 ml-3 pl-8">
+                        <div class="relative">
+                            <div class="absolute -left-[37px] top-1 w-4 h-4 bg-slate-200 rounded-full"></div>
+                            <h4 class="font-bold text-slate-700">2027: lebih baikk dari yg sekarang</h4>
+                            <p class="text-sm text-slate-500">sama" kuat buat menghadapi masalah ya sayanggg</p>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute -left-[37px] top-1 w-4 h-4 bg-slate-200 rounded-full"></div>
+                            <h4 class="font-bold text-slate-700">2028: punya meongg bareng wkw</h4>
+                            <p class="text-sm text-slate-500">namanya harus "Gatot" atau "Oyen".</p>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute -left-[37px] top-1 w-4 h-4 bg-slate-200 rounded-full"></div>
+                            <h4 class="font-bold text-slate-700">2029: Lulus S1 bareng</h4>
+                            <p class="text-sm text-slate-500">saling support karir masing" yaaa sayanggg</p>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute -left-[37px] top-1 w-4 h-4 bg-love-500 rounded-full animate-pulse"></div>
+                            <h4 class="font-bold text-love-600">Future: Menua Bersama</h4>
+                            <p class="text-sm text-slate-500">tujuan utama kitaaaa</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Compatibility Meter (Fun) -->
+            <div class="max-w-md mx-auto mt-20 text-center glass p-8 rounded-3xl border border-love-100" data-aos="zoom-in-up">
+                <h3 class="font-bold text-lg text-slate-700 mb-4">💘 Love Compatibility Meter</h3>
+                <div id="meter-result" class="hidden mb-4">
+                    <div class="text-5xl font-bold text-love-600 mb-2" id="meter-percent">0%</div>
+                    <p class="text-sm text-slate-500" id="meter-text">...</p>
+                </div>
+                <button onclick="calculateLove()" id="meter-btn" class="bg-gradient-to-r from-love-400 to-love-600 text-white px-8 py-3 rounded-full font-bold shadow-lg hover:shadow-xl transition transform hover:scale-105">
+                    Hitung Kecocokan
+                </button>
+            </div>
+        </section>
+
+        <!-- E. LOVE LETTER -->
+        <section id="love-letter" class="py-24 px-4 bg-love-100">
+            <div class="max-w-2xl mx-auto relative" data-aos="zoom-in-up">
+                <div class="bg-[#fffdf0] p-8 md:p-12 rounded-sm shadow-2xl relative rotate-1 transform transition hover:rotate-0 duration-500">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-32 h-8 bg-white/30 backdrop-blur-sm rotate-2 shadow-sm border border-white/40"></div>
+                    <div class="font-handwriting text-2xl md:text-3xl leading-relaxed text-slate-700 min-h-[300px]">
+                        <p class="mb-6">Untuk Kamu,</p>
+                        <div id="typing-container"></div>
+                        <p class="mt-8 text-right font-bold text-love-600">- Your Love</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- F. SURPRISE (DEEP OPEN WHEN) -->
+        <section id="surprise" class="py-20 px-4 bg-white text-center">
+            <h2 class="font-serif text-3xl mb-10 text-slate-800">Buka Saat Kamu...</h2>
+            
+            <div class="flex flex-wrap justify-center gap-4">
+                <button onclick="openModal('insecure')" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-6 py-8 rounded-2xl w-40 transition transform hover:-translate-y-2 shadow-sm">
+                    <i data-lucide="shield-alert" class="w-8 h-8 mx-auto mb-2 text-slate-400"></i>
+                    <span class="font-bold text-sm">Merasa Insecure</span>
+                </button>
+                <button onclick="openModal('enough')" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-6 py-8 rounded-2xl w-40 transition transform hover:-translate-y-2 shadow-sm">
+                    <i data-lucide="battery-warning" class="w-8 h-8 mx-auto mb-2 text-slate-400"></i>
+                    <span class="font-bold text-sm">Merasa Gak Cukup</span>
+                </button>
+                <button onclick="openModal('fear')" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-6 py-8 rounded-2xl w-40 transition transform hover:-translate-y-2 shadow-sm">
+                    <i data-lucide="heart-crack" class="w-8 h-8 mx-auto mb-2 text-slate-400"></i>
+                    <span class="font-bold text-sm">Takut Kehilangan</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="py-10 text-center bg-love-50 text-slate-400 text-sm">
+            <p class="font-serif italic mb-2">"Terima kasih sudah ada di dunia ini."</p>
+            <p>&copy; 2026 Dibuat dengan ❤️ Spesial Buat Kamu</p>
+        </footer>
+
+    </main>
+
+    <!-- MODALS -->
+    <div id="modal" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 hidden opacity-0 transition-opacity p-4 backdrop-blur-sm">
+        <div class="bg-white p-8 rounded-3xl max-w-sm w-full text-center transform scale-95 transition-transform duration-300 relative shadow-2xl" id="modal-content">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div id="modal-icon" class="w-16 h-16 bg-love-50 rounded-full flex items-center justify-center mx-auto mb-4 text-love-500 animate-bounce">
+                <i data-lucide="heart" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2" id="modal-title">Title</h3>
+            <p class="text-slate-600 mb-6 leading-relaxed text-sm" id="modal-body">Message goes here...</p>
+            <button onclick="closeModal()" class="bg-love-500 text-white px-6 py-2 rounded-full font-bold hover:bg-love-600 transition w-full shadow-lg">Semangat Sayangg!!</button>
+        </div>
+    </div>
+
+    <script>
+        // Init Libraries
+        lucide.createIcons();
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 50
+        });
+
+        // --- CONFIGURATION ---
+        const CONFIG = {
+            startDate: "2025-04-21T00:00:00", 
+            passcode: "21042025", 
+            loveLetter: "Hai sayangggg, ga kerasa ya kita uda sejauh ini aku cuma mau bilang makasiii, makasi uda jadi pasangan terbaik, temen curhat, dan alasan aku senyum tiap hari, aku janji bakal terus berusaha jadi yang terbaik buat kamu yaa sayangg, Love youuu",
+            heroTyping: ["Hi, Sayangggg", "Selamat Datang di Dunia Kita", "Aku Sayangggg Kamuuuuu"],
+            modalMessages: {
+                insecure: { title: "Hei, Dengerin Aku", body: "Liat cermin. Kamu itu indah, pinter, dan berharga banget. Jangan biarin pikiran negatif menang ya. Di mata aku, kamu itu sempurna dengan segala kurangmu.", icon: "shield" },
+                enough: { title: "Kamu Lebih Dari Cukup", body: "Aku pilih kamu bukan karena kelebihanmu, tapi karena itu KAMU. Jangan pernah ngerasa kurang ya? Kamu udah ngelakuin yang terbaik.", icon: "star" },
+                fear: { title: "Aku Gak Kemana-mana", body: "Setiap hubungan pasti ada naik turunnya. Tapi satu hal yang pasti: aku mau berjuang bareng kamu. Kita hadapin bareng ya?", icon: "anchor" },
+                
+                // Mood Messages
+                tired: { title: "Istirahat Dulu Yuk", body: "Kamu hebat udah berjuang hari ini. Sekarang waktunya charger energi. Bobo yang nyenyak ya sayang.", icon: "coffee" },
+                overthinking: { title: "Sshhh...", body: "Keluarin napas pelan-pelan. Itu cuma skenario di kepala kamu. Realitanya: Aku sayang kamu, dan kita baik-baik aja.", icon: "wind" },
+                happy: { title: "Yeay! Seneng Dengernya", body: "Senyum kamu tuh nular tau! Jangan lupa bagi-bagi cerita senengnya ke aku ya nanti!", icon: "smile" },
+                miss: { title: "Aku Juga Kangen 🥺", body: "Sabar ya... Liat foto-foto kita di atas. Sebentar lagi kita ketemu kok. Love you!", icon: "heart" }
+            }
+        };
+
+        // --- 1. LOCK SCREEN & INIT ---
+        function checkPassword(e) {
+            e.preventDefault();
+            const input = document.getElementById('password-input').value;
+            if (input === CONFIG.passcode) {
+                document.getElementById('lock-screen').classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    document.getElementById('lock-screen').style.display = 'none';
+                    document.getElementById('main-content').classList.remove('hidden');
+                    setTimeout(() => {
+                        document.getElementById('main-content').classList.remove('opacity-0');
+                        initApp();
+                    }, 50);
+                }, 800);
+            } else {
+                document.getElementById('error-msg').classList.remove('opacity-0');
+                document.getElementById('password-input').classList.add('animate-wiggle');
+                setTimeout(() => document.getElementById('password-input').classList.remove('animate-wiggle'), 500);
+            }
+        }
+
+        function initApp() {
+            startTimer();
+            typeWriterHero();
+            startFallingHearts();
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) { typeWriterLetter(); observer.disconnect(); }
+                });
+            });
+            observer.observe(document.getElementById('love-letter'));
+        }
+
+        // --- 2. LOGIC FUNCTIONS ---
+        function startTimer() {
+            const start = new Date(CONFIG.startDate).getTime();
+            setInterval(() => {
+                const now = new Date().getTime();
+                const distance = now - start;
+                document.getElementById("days").innerText = Math.floor(distance / (1000 * 60 * 60 * 24));
+                document.getElementById("hours").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById("minutes").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById("seconds").innerText = Math.floor((distance % (1000 * 60)) / 1000);
+            }, 1000);
+        }
+
+        // Voice Note Logic
+        function playVoiceNote() {
+            const audio = document.getElementById('voice-note');
+            const btn = document.getElementById('vn-btn');
+            
+            if (audio.paused) {
+                audio.play();
+                btn.innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i> Stop Pesan`;
+                lucide.createIcons();
+            } else {
+                audio.pause();
+                audio.currentTime = 0;
+                btn.innerHTML = `<i data-lucide="mic" class="w-4 h-4"></i> Play Pesan Rahasia`;
+                lucide.createIcons();
+            }
+            
+            audio.onended = function() {
+                btn.innerHTML = `<i data-lucide="mic" class="w-4 h-4"></i> Play Pesan Rahasia`;
+                lucide.createIcons();
+            };
+        }
+
+        // Mood & Open When Logic
+        function checkMood(mood) { openModal(mood); }
+        function openModal(type) {
+            const data = CONFIG.modalMessages[type];
+            const modal = document.getElementById('modal');
+            document.getElementById('modal-title').innerText = data.title;
+            document.getElementById('modal-body').innerText = data.body;
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); document.getElementById('modal-content').classList.remove('scale-95'); document.getElementById('modal-content').classList.add('scale-100'); }, 10);
+        }
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.add('opacity-0');
+            document.getElementById('modal-content').classList.remove('scale-100');
+            document.getElementById('modal-content').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // Compatibility Logic
+        function calculateLove() {
+            const btn = document.getElementById('meter-btn');
+            const result = document.getElementById('meter-result');
+            const percent = document.getElementById('meter-percent');
+            const text = document.getElementById('meter-text');
+            
+            btn.innerHTML = "Menghitung...";
+            
+            setTimeout(() => {
+                const score = Math.floor(Math.random() * (100 - 90 + 1)) + 90; // Random 90-100
+                percent.innerText = score + "%";
+                text.innerText = score === 100 ? "Jodoh Dunia Akhirat!!" : `${score}% Cocok, ${100-score}% Ribut Hal sepele wkwk`;
+                
+                result.classList.remove('hidden');
+                btn.style.display = 'none';
+                
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#f43f5e', '#fda4af'] });
+            }, 1500);
+        }
+
+        // Music & Typing logic (same as before)
+        const bgMusic = document.getElementById('bg-music');
+        let isPlaying = false;
+        function toggleMusic() {
+            if (isPlaying) { bgMusic.pause(); document.getElementById('music-icon').innerHTML = '<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>'; } else { bgMusic.play(); document.getElementById('music-icon').innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'; }
+            lucide.createIcons(); isPlaying = !isPlaying;
+        }
+
+        let heroTypeIndex = 0, heroCharIndex = 0, isDeleting = false;
+        function typeWriterHero() {
+            const currentText = CONFIG.heroTyping[heroTypeIndex];
+            const element = document.getElementById('typewriter-hero');
+            if (!isDeleting && heroCharIndex <= currentText.length) { element.innerText = currentText.substring(0, heroCharIndex++); setTimeout(typeWriterHero, 100); }
+            else if (isDeleting && heroCharIndex >= 0) { element.innerText = currentText.substring(0, heroCharIndex--); setTimeout(typeWriterHero, 50); }
+            else { isDeleting = !isDeleting; if (!isDeleting) heroTypeIndex = (heroTypeIndex + 1) % CONFIG.heroTyping.length; setTimeout(typeWriterHero, 1000); }
+        }
+
+        function typeWriterLetter() {
+            const container = document.getElementById('typing-container');
+            const text = CONFIG.loveLetter;
+            let i = 0; container.innerHTML = "";
+            function type() { if (i < text.length) { container.innerHTML += text.charAt(i); i++; setTimeout(type, 50); } }
+            type();
+        }
+
+        function startFallingHearts() {
+            const container = document.getElementById('bg-hearts');
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('falling-heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 3 + 5 + 's'; 
+                heart.style.opacity = Math.random() * 0.5 + 0.3;
+                container.appendChild(heart);
+                setTimeout(() => { heart.remove() }, 8000);
+            }, 700);
+        }
+    </script>
+</body>
+</html>
